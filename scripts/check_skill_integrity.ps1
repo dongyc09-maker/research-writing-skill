@@ -96,7 +96,7 @@ Assert-Contains "plan-template/stage-gates.md" "D0" "stage gates include experim
 Assert-Contains "plan-template/stage-gates.md" "D5" "stage gates include peer review gate"
 
 Assert-Contains "skills/literature-review/SKILL.md" "--format json" "literature docs use supported JSON flag"
-Assert-Contains "skills/literature-review/SKILL.md" "--output refs\.bib" "literature docs use supported output flag"
+Assert-Contains "skills/literature-review/SKILL.md" "--output candidates\.bib" "literature docs use supported output flag"
 Assert-Contains "skills/paper-orchestration/SKILL.md" "plan/task-packets" "orchestration requires persistent task packets"
 Assert-Contains "skills/paper-orchestration/SKILL.md" "Validation commands" "task packet includes validation commands"
 

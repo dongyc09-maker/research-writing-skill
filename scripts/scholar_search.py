@@ -20,11 +20,15 @@ Supported output formats:
 
 Usage:
   python scholar_search.py "deep learning" --sources crossref --year 2020-2024 --limit 20
-  python scholar_search.py "transformer attention" --format bibtex --output refs.bib
+  python scholar_search.py "transformer attention" --format bibtex --output candidates.bib
   python scholar_search.py "quantum computing" --format apa --limit 5
 """
 
 import argparse
+import hashlib
+import os
+from pathlib import Path
+import tempfile
 import json
 import re
 import sys
@@ -33,13 +37,6 @@ import xml.etree.ElementTree as ET
 from datetime import datetime
 from typing import Any, Dict, List, Optional
 from urllib.parse import quote
-
-try:
-    import requests
-except ImportError:
-    print("Error: requests library required. Install with: pip install requests")
-    sys.exit(1)
-
 
 # ═══════════════════════════════════════════════════════════════════════
 # Citation Formatting Functions
@@ -51,6 +48,11 @@ def clean_text(text: str) -> str:
         return ""
     text = re.sub(r"[{}\[\]\\]", "", text)
     return re.sub(r"\s+", " ", text).strip()
+
+
+def canonical_doi(paper):
+    return re.sub(r"^(?:https?://(?:dx\.)?doi\.org/|doi:\s*)", "",
+                  (paper.get("doi") or "").strip().casefold())
 
 
 def generate_cite_key(paper: dict) -> str:
@@ -65,7 +67,13 @@ def generate_cite_key(paper: dict) -> str:
     else:
         last_name = "unknown"
     year = str(paper.get("year") or "XXXX")
-    return f"{last_name}{year}"
+    # A persistent suffix keeps keys stable when new same-author papers arrive.
+    identity = canonical_doi(paper) or json.dumps(
+        [paper.get(k) for k in ("title", "authors", "year", "journal", "pmid", "arxiv", "url")],
+        ensure_ascii=False, sort_keys=True)
+    suffix = hashlib.sha256(identity.encode()).hexdigest()[:12]
+    year = re.sub("[^0-9A-Za-z]", "", year)
+    return f"{last_name or 'unknown'}{year}_{suffix}"
 
 
 def normalize_paper(data: dict) -> dict:
@@ -199,6 +207,8 @@ class ScholarSearch:
     """Multi-database academic literature search."""
 
     def __init__(self, email: str = "research@example.com"):
+        import requests
+        self.status = {}
         self.email = email
         self.session = requests.Session()
         self.session.headers.update({"User-Agent": f"ScholarSearch/1.0 (mailto:{email})"})
@@ -215,7 +225,9 @@ class ScholarSearch:
         sources = sources or ["pubmed", "crossref", "semanticscholar", "arxiv"]
         all_results = []
 
-        for source in sources:
+        self.status = {}
+        for source in dict.fromkeys(sources):
+            self.missing_records = 0
             try:
                 if source == "pubmed":
                     results = self._search_pubmed(query, year_start, year_end, limit)
@@ -226,21 +238,25 @@ class ScholarSearch:
                 elif source == "arxiv":
                     results = self._search_arxiv(query, year_start, year_end, limit)
                 else:
-                    print(f"Warning: Unknown source '{source}'", file=sys.stderr)
-                    continue
-
+                    raise ValueError(f"Unknown source {source}")
+                if not isinstance(results, list):
+                    raise ValueError("Invalid source response")
                 for r in results:
                     r["_source"] = source
                 all_results.extend(results)
-
-            except Exception as e:
-                print(f"Error searching {source}: {e}", file=sys.stderr)
+                state = "ok" if results else "empty"
+                if self.missing_records:
+                    state = "partial" if results else "failed"
+                self.status[source] = {"state": state, "count": len(results),
+                                       "missing_records": self.missing_records}
+            except Exception as exc:
+                self.status[source] = {"state": "failed", "error": type(exc).__name__}
 
         # Deduplicate by DOI
         seen_dois = set()
         unique_results = []
         for paper in all_results:
-            doi = paper.get("doi")
+            doi = canonical_doi(paper)
             if doi:
                 if doi in seen_dois:
                     continue
@@ -274,7 +290,7 @@ class ScholarSearch:
 
         response = self.session.get(search_url, params=params, timeout=30)
         response.raise_for_status()
-        pmids = response.json().get("esearchresult", {}).get("idlist", [])
+        pmids = response.json()["esearchresult"]["idlist"]
 
         if not pmids:
             return []
@@ -290,10 +306,13 @@ class ScholarSearch:
             try:
                 params = {"db": "pubmed", "id": pmid, "retmode": "json"}
                 response = self.session.get(fetch_url, params=params, timeout=30)
+                response.raise_for_status()
                 data = response.json()
 
                 result = data.get("result", {}).get(pmid, {})
-                if result and not result.get("error"):
+                if not result or result.get("error"):
+                    self.missing_records += 1
+                else:
                     authors = [
                         a.get("name", "")
                         for a in result.get("authors", [])
@@ -310,8 +329,8 @@ class ScholarSearch:
                         "citations": None,
                         "url": f"https://pubmed.ncbi.nlm.nih.gov/{pmid}/",
                     })
-            except Exception as e:
-                print(f"Error fetching PMID {pmid}: {e}", file=sys.stderr)
+            except Exception:
+                self.missing_records += 1
 
         return results
 
@@ -337,7 +356,7 @@ class ScholarSearch:
         response = self.session.get(url, params=params, timeout=30)
         response.raise_for_status()
 
-        items = response.json().get("message", {}).get("items", [])
+        items = response.json()["message"]["items"]
         results = []
 
         for item in items:
@@ -391,12 +410,12 @@ class ScholarSearch:
         response = self.session.get(url, params=params, timeout=30)
         response.raise_for_status()
 
-        papers = response.json().get("data", [])
+        papers = response.json()["data"]
         results = []
 
         for paper in papers:
             authors = [a.get("name", "") for a in paper.get("authors", [])]
-            external_ids = paper.get("externalIds", {})
+            external_ids = paper.get("externalIds") or {}
             oa_pdf = paper.get("openAccessPdf", {})
 
             results.append({
@@ -420,7 +439,7 @@ class ScholarSearch:
     ) -> List[Dict[str, Any]]:
         """Search arXiv API."""
         search_query = f"all:{query}"
-        url = f"http://export.arxiv.org/api/query?search_query={quote(search_query)}&start=0&max_results={limit}"
+        url = f"https://export.arxiv.org/api/query?search_query={quote(search_query)}&start=0&max_results={limit}"
 
         time.sleep(3)  # Rate limit: 1 request per 3 seconds
 
@@ -433,6 +452,8 @@ class ScholarSearch:
             "arxiv": "http://arxiv.org/schemas/atom",
         }
 
+        if root.tag != "{http://www.w3.org/2005/Atom}feed":
+            raise ValueError("Expected an Atom feed")
         entries = root.findall("atom:entry", ns)
         results = []
 
@@ -442,6 +463,8 @@ class ScholarSearch:
             title_elem = entry.find("atom:title", ns)
             title = title_elem.text.strip().replace("\n", " ") if title_elem is not None else ""
 
+            if title.casefold() == "error":
+                raise ValueError("arXiv returned an error entry")
             authors = []
             for author_elem in entry.findall("atom:author", ns):
                 name_elem = author_elem.find("atom:name", ns)
@@ -479,6 +502,32 @@ class ScholarSearch:
         return results
 
 
+def validate_export(text, fmt, count):
+    if not text.strip():
+        raise ValueError("Empty export")
+    if fmt == "json" and len(json.loads(text)) != count:
+        raise ValueError("Incorrect record count")
+    if fmt == "bibtex":
+        keys = re.findall(r"^@article\{([^,]+),", text, re.M)
+        if len(set(keys)) != count or len(keys) != count:
+            raise ValueError("Missing or duplicate BibTeX keys")
+        if text.count("{") != text.count("}"):
+            raise ValueError("Unbalanced braces in BibTeX export")
+
+
+def save_candidates(path, text, fmt, count):
+    """Publish new files only. A competing writer cannot be replaced."""
+    path = Path(path)
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as stream:
+        temp = Path(stream.name)
+    try:
+        temp.write_text(text, encoding="utf-8")
+        validate_export(temp.read_text(encoding="utf-8"), fmt, count)
+        os.link(temp, path)
+    finally:
+        temp.unlink(missing_ok=True)
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="Search academic literature across multiple databases",
@@ -489,7 +538,7 @@ Examples:
   python scholar_search.py "deep learning transformer"
 
   # Output as BibTeX for LaTeX
-  python scholar_search.py "landslide detection" --format bibtex -o refs.bib
+  python scholar_search.py "landslide detection" --format bibtex -o candidates.bib
 
   # Output as APA citation style
   python scholar_search.py "neural network" --format apa --year 2022-2025
@@ -561,7 +610,14 @@ Supported formats:
     if year_start or year_end:
         print(f"Year: {year_start or ''}-{year_end or ''}", file=sys.stderr)
 
-    searcher = ScholarSearch(email=args.email)
+    if args.limit < 1 or not all(sources):
+        parser.error("Specify a positive limit and nonempty source names")
+    if args.output not in (None, "-") and os.path.lexists(args.output):
+        parser.error("Existing output protected. Choose a new candidate filename.")
+    try:
+        searcher = ScholarSearch(email=args.email)
+    except ImportError:
+        parser.error("Install requests to run network searches")
     results = searcher.search(
         query=args.query,
         sources=sources,
@@ -570,23 +626,26 @@ Supported formats:
         limit=args.limit,
     )
 
-    print(f"Found {len(results)} papers", file=sys.stderr)
-
-    # Format output
+    print(json.dumps({"sources": searcher.status, "unique": len(results)}), file=sys.stderr)
+    states = {item["state"] for item in searcher.status.values()}
+    if not states or states == {"failed"}:
+        return 1
+    incomplete = bool(states & {"failed", "partial"})
     try:
         output = format_papers(results, args.format)
-    except ValueError as e:
-        print(f"Error: {e}", file=sys.stderr)
-        sys.exit(1)
-
-    # Write output
-    if args.output == "-" or args.output is None:
-        print(output)
-    else:
-        with open(args.output, "w", encoding="utf-8") as f:
-            f.write(output)
-        print(f"Saved to {args.output}", file=sys.stderr)
+        if results:
+            validate_export(output, args.format, len(results))
+        if args.output in (None, "-"):
+            print(output)
+        elif results:
+            save_candidates(args.output, output, args.format, len(results))
+        else:
+            print("No candidates. No file written.", file=sys.stderr)
+    except (OSError, ValueError) as exc:
+        print(f"Export failed: {exc}", file=sys.stderr)
+        return 1
+    return 3 if incomplete else 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
