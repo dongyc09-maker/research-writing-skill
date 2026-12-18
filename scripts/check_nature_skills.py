@@ -39,7 +39,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--discovery-json', type=Path)
     args = parser.parse_args()
-    lock = json.loads((ROOT / 'third_party/nature-skills.lock.json').read_text())
+    lock = json.loads((ROOT / 'third_party/nature-skills.lock.json').read_text(encoding='utf-8'))
     failures = []
     expected_files = {entry['path'] for entry in lock['files']}
     actual_files = {p.relative_to(VENDOR).as_posix() for p in VENDOR.rglob('*')
@@ -62,7 +62,7 @@ def main():
         failures.append('skill name collision; do not overwrite either library')
     discovered = {}
     if args.discovery_json:
-        for entry in json.loads(args.discovery_json.read_text())['data']:
+        for entry in json.loads(args.discovery_json.read_text(encoding='utf-8'))['data']:
             failures.extend(str(error) for error in entry.get('errors', []))
             for skill in entry['skills']:
                 if skill.get('scope') == 'repo' and skill.get('enabled'):
@@ -75,7 +75,7 @@ def main():
         if not link.is_symlink() or link.readlink().is_absolute() or link.resolve() != source.resolve():
             failures.append(f'{name}: incorrect relative registration')
         try:
-            text = (link / 'SKILL.md').read_text()
+            text = (link / 'SKILL.md').read_text(encoding='utf-8')
             meta = metadata(text)
             if meta.get('name') != name or not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', name) or len(name) > 64:
                 failures.append(f'{name}: invalid metadata name')
@@ -85,7 +85,7 @@ def main():
             failures.append(f'{name}: unreadable/invalid SKILL.md: {error}')
             continue
         manifest = source / 'manifest.yaml'
-        material = text + ('\n' + manifest.read_text() if manifest.exists() else '')
+        material = text + ('\n' + manifest.read_text(encoding='utf-8') if manifest.exists() else '')
         refs = set(re.findall(r'(?<![\w/])(?:\.\./nature-shared/|static/|references/|scripts/|assets/)[\w./-]+\.(?:md|py|R|json|yaml|csv)\b', material))
         refs.update(re.findall(r'\]\(<([^>]+)>\)', text))
         for ref in refs:

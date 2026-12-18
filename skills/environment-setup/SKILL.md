@@ -25,7 +25,7 @@ description: Use when Python environment setup is needed for data visualization 
 - [ ] 创建 `research` 环境
 - [ ] 安装绘图依赖
 - [ ] 环境自检
-- [ ] 更新 `plan/progress.md`
+- [ ] 按需记录项目环境
 
 ## 一、系统识别
 
@@ -182,5 +182,5 @@ pip install -r requirements.txt
 <HARD-GATE>
 1. 用户提到"安装环境/画图报错"，优先执行本技能
 2. 先识别系统，再给对应命令，禁止跨系统混发命令
-3. 执行完成后，必须回写 `plan/progress.md`
+3. 多轮项目如需复用环境，在已有进度记录中标注版本与验证结果
 </HARD-GATE>

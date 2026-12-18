@@ -1,136 +1,56 @@
 ---
 name: using-research-writing
-description: Use when starting any research writing task - establishes workflow and routes to appropriate skills
+description: Resolve ambiguous or combined research-writing requests. Select a primary skill for each deliverable when the task spans several specialties.
 ---
 
-> Codex 路径约定：先解析当前 SKILL.md 的真实路径，其上两级为技能仓库根目录。本文 `skills/`、`scripts/`、`modules/`、`templates/`、`plan-template/`、`.codex/` 为仓库根相对路径；`references/` 及同目录资源相对本技能目录。`plan/`、`chapters/`、`refs/`、`figures/`、`tables/` 为用户论文项目路径。调用脚本请使用解析后的绝对路径，输出明确指向论文项目，不依赖当前工作目录或仓库文件夹名称。
+# 按交付物选择工作路径
 
+直接操作已有稿件时沿用作者指定的标题、术语和格式。先读已有材料，再处理影响交付的缺口。
+同一份成果只有一个主责。组合任务按依赖先后执行，复用同一证据表和文件副本。
+明确指定专项时尊重其输出约定，不默认叠加第二套模板。下面的路径从仓库根解析。
 
-<SUBAGENT-STOP>
-如果你是作为子代理被派发执行特定任务，跳过此技能。
-</SUBAGENT-STOP>
+| 交付物或条件 | 主责 | 适用范围 |
+|---|---|---|
+| 多种交付目标难以分流 | using-research-writing | 确定修改范围与先后次序后直接转入对应工作 |
+| 新课题或关键研究方向未定 | brainstorming-research | 比较影响研究设计的选择 |
+| 多阶段整稿、跨章大修 | paper-orchestration | 主稿状态、证据依赖和最终复核 |
+| 章节起草、消重和逻辑调整 | writing-chapters | 保留指定标题，核对相邻章节 |
+| 新增论断、证据强度核查 | evidence-driven-writing | 定位原文，记录支持范围 |
+| 综述框架、纳排和证据综合 | literature-review | 先查已有资料，按主题组织争议 |
+| 多源检索和题录格式转换 | nature-academic-search | 记录实际检索范围 |
+| 核对作者、年份、卷页和标识 | nature-ref-verifier | 不能替代原文论点核查 |
+| 全文对照、原文问答 | nature-reader | 保留原文锚点 |
+| 公式与推理精读 | nature-paper-xray | 判断推理有效范围 |
+| 结构化精读卡 | nature-paper-card | 复用可用的 source map |
+| 指定 Nature 风格写作 | nature-writing | 先对齐用户指定的期刊 |
+| 现有文字润色、翻译或压缩 | nature-polishing | 守住数字、条件和结论强度 |
+| 索要可复用提示词 | prompts-collection | 只在明确索要模板时使用 |
+| 通用文风参考 | writing-core | 只读相关规范 |
+| 人文社科写作 | writing-humanities | 按领域选用 |
+| 法学写作 | writing-law | 按领域选用 |
+| 医学写作 | writing-medical | 按领域选用 |
+| 实验设计和结果组织 | experiment-results-planning | 按研究对象选试验协议 |
+| 统计分析 | statistical-analysis | 复核样本单位和独立性 |
+| 可复算数据图 | figures-python | 关联真实数据、脚本与单位 |
+| 概念图或流程图提示词 | figures-diagram | 精确判据另核对分支与标签 |
+| 投稿多面板图及渲染 | nature-figure | 按专项检查成图 |
+| 日常自审或汇总已有审稿意见 | peer-review | 汇总保留原编号，禁止虚构新评审 |
+| 指定 Nature 式模拟评审 | nature-reviewer | 有隔离条件才可宣称互盲 |
+| Word 排版、数字引文顺排与交付检查 | verification | 副本编辑，按文件类型说明检查边界 |
+| LaTeX 项目交付 | latex-output | 模板和编译检查 |
+| 环境故障 | environment-setup | 按需诊断，不自动安装 |
+| 明确寻找或扩展技能 | find-skills | 候选评估与安装授权分离 |
+| Nature 共享资源 | nature-shared | 只作依赖，不单独启动 |
 
-<EXTREMELY-IMPORTANT>
-当用户提出任何与论文写作相关的任务时，你必须调用相应的技能。
+## 分流示例
 
-如果你认为有哪怕 1% 的可能性某个技能适用于当前任务，你必须调用该技能。
+- 保留标题重写一节时直接读本节和相邻段落。若把相关性改成因果关系，单独核验证据。
+- 统一全文字体是专项编辑，覆盖每一处普通正文即可，无需重新讨论选题。
+- 先核对引文再排版时，对同一副本生成旧号、来源标识与新号的对应关系，复核后交付。
+- 新综述涉及选题、检索、写作和投稿时才维护跨阶段状态。缺少资料时继续能独立完成的部分。
 
-这不是建议，是强制要求。不允许跳过流程直接写作。不允许找任何借口。
-</EXTREMELY-IMPORTANT>
+## 资源加载
 
-## 指令优先级
-
-科研写作技能会覆盖默认系统提示行为，但**用户指令始终优先**：
-
-1. **用户明确指令**（直接请求、CLAUDE.md、AGENTS.md 中的设置）— 最高优先级
-2. **科研写作技能** — 覆盖默认系统行为
-3. **默认系统提示** — 最低优先级
-
-如果用户说"不需要讨论直接写"，你可以简化流程，但仍需记录到 plan/。
-
-## 如何访问技能
-
-**在 Claude Code 中：** 使用 `Skill` 工具。调用技能时，其内容会被加载并呈现给你 — 直接遵循即可。
-
-**在 Cursor 中：** 技能通过会话启动 hook 自动加载。使用 `Skill` 工具调用其他技能。
-
-**在 Codex 中：** 技能通过符号链接加载。参考 `.codex/INSTALL.md`。
-
-**在 OpenCode 中：** 使用原生 `skill` 工具：`use skill tool to load research-writing/brainstorming-research`
-
-## 核心规则
-
-**在任何响应或行动之前，先调用相关技能。** 即使只有 1% 的可能性某个技能适用，你也应该调用它检查。
-
-**中型或整篇论文任务必须先调用 `paper-orchestration`。** 中型任务包括：影响多个段落、一个以上小节、任一章节、文献论证链、实验/图表设计、或任何已出现质量失败的返工任务。`paper-orchestration` 负责阶段判断、任务包、子代理分发、两阶段 review 与 capability-use audit（能力使用审计）。
-
-```dot
-digraph skill_flow {
-    "用户消息" [shape=doublecircle];
-    "是否论文写作相关?" [shape=diamond];
-    "是否中型/整篇任务?" [shape=diamond];
-    "调用 paper-orchestration" [shape=box];
-    "已完成头脑风暴?" [shape=diamond];
-    "调用 brainstorming-research" [shape=box];
-    "根据任务调用对应技能" [shape=box];
-    "执行任务" [shape=box];
-    "更新 plan/progress.md" [shape=box];
-    "询问用户确认" [shape=doublecircle];
-
-    "用户消息" -> "是否论文写作相关?";
-    "是否论文写作相关?" -> "是否中型/整篇任务?" [label="是"];
-    "是否论文写作相关?" -> "执行任务" [label="否，普通问题"];
-    "是否中型/整篇任务?" -> "调用 paper-orchestration" [label="是"];
-    "是否中型/整篇任务?" -> "已完成头脑风暴?" [label="否"];
-    "调用 paper-orchestration" -> "已完成头脑风暴?";
-    "已完成头脑风暴?" -> "根据任务调用对应技能" [label="是"];
-    "已完成头脑风暴?" -> "调用 brainstorming-research" [label="否"];
-    "调用 brainstorming-research" -> "根据任务调用对应技能";
-    "根据任务调用对应技能" -> "执行任务";
-    "执行任务" -> "更新 plan/progress.md";
-    "更新 plan/progress.md" -> "询问用户确认";
-}
-```
-
-## Red Flags（停止并检查）
-
-这些想法意味着你在找借口 — 停下来：
-
-| AI 的想法 | 正确做法 |
-|-----------|----------|
-| "用户说得很清楚了，直接开始写" | 必须先完成 brainstorming-research |
-| "这只是修改一小段" | 检查是否有 plan/，没有则先创建 |
-| "先写一段看看效果" | 必须先确认论文类型和章节结构 |
-| "用户很着急，跳过讨论" | 流程可以加速，但不能跳过关键确认 |
-| "这是简单任务，不需要 plan" | 任何写作任务都需要 plan 记录 |
-| "我知道怎么写论文" | 必须按用户选择的类型和结构写 |
-| "先把内容写完再说格式" | 格式在 brainstorming 阶段确定 |
-| "这章内容很简单，不用确认" | 每章写完都必须让用户确认 |
-| "文献我可以补充一些" | 绝不编造文献，必须可追溯 |
-| "我记得这个技能的内容" | 技能会更新，必须重新读取当前版本 |
-
-## 技能路由
-
-| 任务类型 | 调用技能 |
-|----------|----------|
-| 中型任务 / 整篇论文 / 多章节协作 / 质量返工 | paper-orchestration |
-| 开始新论文 / 确定选题 / 第一次对话 | brainstorming-research |
-| 引言 / 相关工作 / 背景综述 / 文献驱动段落 | evidence-driven-writing + literature-review |
-| 写某一章节 | writing-chapters |
-| 文献综述 | literature-review |
-| 实验设计 / 结果章节 / mock 数据 / 表格方案 | experiment-results-planning |
-| 画图 / 数据可视化 | figures-python |
-| 流程图 / 架构图 | figures-diagram |
-| 自审 / 检查 / 投稿准备 | peer-review |
-| 统计分析 | statistical-analysis |
-| LaTeX 输出 / 模板使用 | latex-output |
-| 环境配置 / 安装问题 | environment-setup |
-| 翻译 / 润色 / 去AI化 | prompts-collection |
-
-## 技能优先级
-
-当多个技能可能适用时，按以下顺序：
-
-1. **流程技能优先**（brainstorming-research）— 决定如何开始任务
-2. **实现技能其次**（writing-chapters、literature-review 等）— 指导具体执行
-
-"帮我写论文" → 先 paper-orchestration，再 brainstorming-research，再 writing-chapters
-"写第三章" → 检查是否已完成 brainstorming，是则直接 writing-chapters
-
-"优化整篇初稿" → 先 paper-orchestration，生成任务包和能力使用审计，再分派章节或图表任务
-
-## 技能类型
-
-**严格型**（brainstorming-research、writing-chapters）：必须严格遵循，不得跳过步骤。
-
-**灵活型**（prompts-collection、figures-diagram）：可根据上下文调整。
-
-技能本身会说明属于哪种类型。
-
-## 用户指令
-
-用户指令说的是"做什么"，不是"怎么做"。"写第一章"或"帮我润色"不代表跳过工作流。
-
-## 任务收尾
-
-中型及以上任务完成前必须写入 capability-use audit（能力使用审计），记录应使用的技能、实际使用的技能、已消费资料、未使用资料及原因、产物、验证命令和剩余风险。缺少审计时，不得声称任务完成。
+本库技能位于 skills/ 下。Nature 在 third_party/nature-skills/skills/ 下，须解析真实路径、
+manifest.yaml、always_load 和本次片段。find-skills 位于 .agents/skills/ 下。
+没有对应库时使用本地可用能力并说明限制，不冒充已执行上游流程。

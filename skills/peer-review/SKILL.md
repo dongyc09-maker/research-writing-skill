@@ -1,6 +1,6 @@
 ---
 name: peer-review
-description: Use before submission or when reviewing papers - provides evaluation checklists, bias detection, and self-review templates
+description: Review a draft or consolidate existing peer feedback. Preserve supplied IDs and distinguish synthesis from a fresh simulated review.
 ---
 
 > Codex 路径约定：先解析当前 SKILL.md 的真实路径，其上两级为技能仓库根目录。本文 `skills/`、`scripts/`、`modules/`、`templates/`、`plan-template/`、`.codex/` 为仓库根相对路径；`references/` 及同目录资源相对本技能目录。`plan/`、`chapters/`、`refs/`、`figures/`、`tables/` 为用户论文项目路径。调用脚本请使用解析后的绝对路径，输出明确指向论文项目，不依赖当前工作目录或仓库文件夹名称。
@@ -9,6 +9,12 @@ description: Use before submission or when reviewing papers - provides evaluatio
 # 同行评审与自审
 
 本技能提供论文评审、自我审视和批判性分析的完整指南。
+
+## 汇总已有意见
+
+若用户要求整理、落实或复核既有审稿意见，按原编号、共同问题、稿件位置、修改动作、验证条件与状态整理。
+相似但判定后果不同的问题分别保留。区分审稿人原话和补充建议，不重新模拟评审。
+对综述先看检索范围与证据可比性，实验设计和统计项仅在适用时检查。
 
 ## Checklist
 

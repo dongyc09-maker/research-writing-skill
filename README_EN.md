@@ -5,14 +5,11 @@ This Skill is designed for undergraduates, graduate students, and early-stage re
 
 ## What This Is
 
-This is not a prompt pack that only polishes sentences. It is a complete research writing collaboration system.  
-Before starting any task, it aligns goals and constraints through a brainstorming process to confirm paper type, research background, methods, and chapter structure, then routes to the appropriate skill module based on your discipline and task type.
-
-If you are working on a thesis, a course project paper, or a submission draft, this Skill is more reliable than ordinary conversational writing tools — because it emphasizes process, documentation, and write-back, without depending on single-session memory.
+Use existing material first. Choose local editing, specialist checks or multi-stage coordination according to the requested outcome. The Codex registry has 19 local skills, nine Nature workflows, a shared dependency and find-skills. See the [routing table](skills/using-research-writing/SKILL.md).
 
 ## Core Capabilities
 
-- **Brainstorming**: 7-round Q&A to confirm paper type, discipline, title, research background, methods, chapter structure
+- **Research planning** helps resolve open research questions when needed.
 - **End-to-end collaboration**: From topic development, body writing, and figure generation to pre-submission self-review, executed with stage gates
 - **De-AI writing**: Does not treat polishing as compression; it preserves research objects, data scope, method conditions, metric meanings, and conclusion boundaries
 - **Figure support**: Python handles reproducible data figures, while Gemini and similar image tools handle prompts for flowcharts, architecture diagrams, and conceptual figures
@@ -52,12 +49,9 @@ De-AI writing here does not mean shortening the text. Unless the user explicitly
 
 Paper prose should stay in continuous paragraphs instead of becoming a stack of bullet points, and it should not rely on bold or italic styling to create emphasis. The writing avoids mechanical transitions such as "first", "second", "finally", "in addition", and "in conclusion", and it also avoids empty framing phrases such as "it is worth noting that" or "it should be pointed out that". If the original text is complete and naturally ordered but slightly wordy, the safer edit is a light cleanup rather than cutting useful information for the sake of looking concise.
 
-## Important Boundaries (Read First)
+## Existing manuscripts
 
-1. The Skill does not automatically generate or write directly to `.docx` files by default.  
-2. The Skill does not open Word and apply formatting on your behalf — you will need to copy manually or use a conversion tool.  
-3. The Skill can generate plain-text paragraphs ready to paste into Word, but final styling (heading levels, headers/footers, table of contents, reference fields) must be handled in Word.  
-4. References and data are never fabricated; all citations must be traceable. Please independently verify high-risk conclusions.
+For Word, edit a separate copy. Numeric citation checks and ordinary text font changes are available with Python. Fields, tracked changes, source verification and layout need separate review. See [workflow and limits](docs/WORKFLOW.md).
 
 ## Installation
 
@@ -68,7 +62,7 @@ Download the repository, extract it, and copy `research-writing-skill/` into you
 ### Option 2: Git Clone
 
 ```bash
-git clone https://github.com/Norman-bury/research-writing-skill.git
+git clone https://github.com/dongyc09-maker/research-writing-skill.git
 cd research-writing-skill
 ```
 
@@ -94,32 +88,20 @@ For flowcharts, model architecture diagrams, and mechanism figures, `figures-dia
   <img src="img/gemini-mask2former-decoder-diagram.png" alt="Gemini-generated diagram example: Mask2Former decoding mechanism" width="48%">
 </p>
 
-## Standard Collaboration Workflow (Recommended)
+## Workflow
 
-1. **Brainstorming**: Say "I want to write a paper", the Skill will guide you to confirm paper type, title, research background, etc.
-2. **Chapter planning**: After confirming chapter structure, the Skill creates framework in `chapters/`
-3. **Chapter writing**: Write chapter by chapter, one file per chapter
-4. **Figure generation**: When data figures are needed, the Skill generates Python scripts
-5. **Self-review**: Use the peer-review skill for pre-submission review
-6. **Delivery**: Manually migrate to Word/LaTeX for final formatting
+1. Edit a supplied passage with its context. Preserve facts and qualifications.
+2. Use specialist checks for new claims, citation order or formatting.
+3. For interdependent work, use paper-orchestration and keep one draft and one progress record in the private manuscript project. Pause at requested checkpoints.
 
-## Quality Gates
-
-Medium or full-paper tasks should go through `skills/paper-orchestration/` first, with a persistent task packet and a capability-use audit in `plan/progress.md`. Introduction and Related Work require `refs/evidence-map.md` or `plan/evidence-map.md` before drafting. Experiment and Results sections require `plan/experiment-protocol.md`, `tables/table-schema.md`, and `figures/data-manifest.md`.
-
-Common checks:
-
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts/check_skill_integrity.ps1
-powershell -ExecutionPolicy Bypass -File scripts/research_quality_gate.ps1 -ProjectPath <paper-project>
-```
+See [workflow examples and test commands](docs/WORKFLOW.md).
 
 ## Skill Map
 
 | Scenario | Skill |
 |---|---|
 | Entry and routing | `skills/using-research-writing/` |
-| Medium/full-paper orchestration | `skills/paper-orchestration/` |
+| Multi-stage coordination | `skills/paper-orchestration/` |
 | Brainstorming | `skills/brainstorming-research/` |
 | Evidence-driven Introduction/Related Work | `skills/evidence-driven-writing/` |
 | Chapter writing | `skills/writing-chapters/` |
@@ -159,7 +141,7 @@ See `latex-templates/README.md` for details.
 
 ## Delivering Markdown to Word
 
-### Option A: Manual Copy (Default Recommendation)
+### Option A: Manual Copy
 
 1. Ask the Skill to output a "plain-text paragraph version" (avoiding Markdown markers)
 2. Copy the body in your editor and paste it into Word

@@ -1,138 +1,22 @@
 ---
 name: paper-orchestration
-description: Use when a research-writing task spans multiple sections, medium-sized revisions, full-paper drafting, or repeated quality failures
+description: Coordinate multi-stage manuscript projects, interdependent chapters, or full-paper revisions with shared evidence and a single authoritative draft.
 ---
 
-> Codex 路径约定：先解析当前 SKILL.md 的真实路径，其上两级为技能仓库根目录。本文 `skills/`、`scripts/`、`modules/`、`templates/`、`plan-template/`、`.codex/` 为仓库根相对路径；`references/` 及同目录资源相对本技能目录。`plan/`、`chapters/`、`refs/`、`figures/`、`tables/` 为用户论文项目路径。调用脚本请使用解析后的绝对路径，输出明确指向论文项目，不依赖当前工作目录或仓库文件夹名称。
+# 多阶段稿件协作
 
+只处理跨阶段或跨章节依赖。篇幅、段落数和一次返工本身都不足以触发整套项目流程。
 
-# Paper Orchestration
+1. 从主稿、作者要求与已确定的目录恢复当前状态。确认主稿版本、目标交付物、不可改项和有争议的口径。
+2. 选择当前需要的阶段。阶段名称以 plan-template/stage-gates.md 为准，不强制走完所有阶段。
+   在私有论文项目中复用进度记录与证据表。无现有记录时只为需要跨轮恢复的任务创建 plan/progress.md。
+3. 固定来源标识、关键术语和统计口径。涉及论断变化时更新其证据位置和外推边界，追踪受影响的摘要、正文、结论和图表。
+4. 依据文种决定结构。优先使用已有目录和目标模板。综述按问题与证据展开，实验论文核对方法、试验、结果与结论。章节文件清单仅在多个 Markdown 文件需要固定顺序或角色时使用。
+5. 默认由同一执行者整合全稿。获准且具备条件时可并行核查相互独立的资料。分派时明确输入、唯一写入范围、验收标准与未决项。禁止多个执行者同时写同一主稿。
+6. 交付前先复核研究内容，再核对文件和格式。对未解决的矛盾标明位置与后果。用户要求逐章审定时依约暂停。
 
-This skill controls the workflow around the writing skills. It prevents "one prompt writes the paper" behavior by forcing stage detection, task packets, review gates, and a capability-use audit.
+## 记录与恢复
 
-## Hard Gate
-
-For any medium task or full-paper task, do not write manuscript text until these exist or are created:
-
-- `plan/project-overview.md`
-- `plan/outline.md`
-- `plan/progress.md`
-- a task packet for the current section or deliverable
-- for full-paper drafting or redrafting, `plan/chapter-architecture.md`
-
-Medium task means any request that affects more than one paragraph, one subsection, one chapter, one figure/table set, or any claim tied to references or experiments.
-
-## Full-Paper Redraft Gate
-
-For a full-paper draft, the controller must first lock the chapter architecture. Do not inherit an old chapter split if the user, target venue, or paper type implies a different structure.
-
-For computer science / engineering SCI papers, use this body structure unless the user or target template explicitly requires otherwise:
-
-1. Introduction, with related work integrated into the motivation and research-gap argument.
-2. Methodology.
-3. Dataset and Experimental Setting, either standalone or integrated into Methodology/Results when short.
-4. Experimental Results and Analysis.
-5. Discussion.
-
-Abstract, Conclusion, and References may be generated as supporting files, but they must not hide weak body chapters or inflate the chapter count. A standalone Related Work chapter is only allowed when the target outline explicitly demands it.
-
-Create `plan/chapter-architecture.md` before drafting. It must list the exact required chapter files, target role, minimum body length, owner agent, and whether the chapter may use planning placeholders.
-
-```markdown
-## Required chapter files
-- chapters/01_Introduction.md | min_chars=4500 | agent=required | placeholders=no
-- chapters/02_Methodology.md | min_chars=4500 | agent=required | placeholders=no
-```
-
-If this file exists, the quality gate must treat extra or missing chapter files as failures.
-
-## Multi-Agent Chapter Gate
-
-For any full-paper draft or redraft, the controller must not write all chapters itself. It must:
-
-- create one task packet per major chapter;
-- dispatch a separate fresh agent for each major chapter;
-- give each agent only the relevant task packet, source excerpts, evidence map, experiment protocol, and hard rejection checks;
-- assign disjoint write ownership so that two agents never edit the same chapter file;
-- record the agent, prompt summary, inputs, output path, and review status in `plan/chapter-agent-provenance.md`;
-- perform a controller review after agent output before claiming progress.
-
-If subagents are not available, stop and ask the user whether to continue in degraded single-agent mode. Do not silently fall back to one-pass generation.
-
-## Stage Detection
-
-Classify the current work before acting:
-
-| Stage | Trigger | Required next skill |
-|---|---|---|
-| S0 Scope | topic, target, structure unclear | `brainstorming-research` |
-| S1 Evidence | references, Introduction, Related Work | `evidence-driven-writing` + `literature-review` |
-| S2 Method | model, algorithm, system, method section | `writing-chapters` with method flow gate |
-| S3 Experiments | setup, results, tables, charts | `experiment-results-planning` + `figures-python` |
-| S4 Drafting | section text | `writing-chapters` |
-| S5 Review | quality, consistency, submission risk | `peer-review` + `verification` |
-
-Record the stage in `plan/progress.md`.
-
-## Task Packet
-
-Before dispatching a section task, create a persistent packet under `plan/task-packets/`. Conversation-only packets are not acceptable for medium or full-paper work because they cannot be audited later.
-
-```markdown
-## Task Packet
-- Scope:
-- Files to read:
-- Files allowed to edit:
-- Required skills:
-- Evidence/data inputs:
-- Required artifacts:
-- Rejection checks:
-- Validation commands:
-```
-
-Subagents must receive the task packet, not the entire vague project. If subagents are available, split independent work into literature mapping, method architecture, experiment planning, figure generation, and review. Do not let multiple agents edit the same file.
-
-For chapter-writing packets, add:
-
-- Target chapter file and exclusive owner.
-- Required argument chain, in paragraph roles rather than bullet content.
-- Minimum prose length.
-- Required sources and data artifacts.
-- Prohibited structure, especially bullet-like lists, process notes, and old chapter scaffolding.
-- Required handoff format: status, file path changed, unresolved evidence/data gaps, and self-review.
-
-## Review Gates
-
-Every medium task needs two reviews before completion:
-
-1. Spec compliance review: did the output match the task packet and required artifacts?
-2. Quality review: are claims supported, section logic coherent, and manuscript pollution absent?
-
-If either review fails, fix before moving to the next task.
-
-## Capability-Use Audit
-
-At the end of every medium task, write a short audit in `plan/progress.md`:
-
-```markdown
-### Capability-use audit
-- Required skills:
-- Skills actually used:
-- Inputs consumed:
-- Inputs not used and why:
-- Artifacts produced:
-- Verification run:
-- Remaining risk:
-```
-
-The task is not complete without this audit.
-
-## Common Failures
-
-- Treating user instructions as manuscript content. Convert instructions into structure or edits; never paste them into the body.
-- Claiming a section is "done" when it only has headings and placeholders.
-- Running style checks while skipping evidence, data, and claim checks.
-- Producing tables instead of prose to hide weak argumentation.
-- Keeping an old chapter split after the user rejects it. Rebuild the chapter architecture first.
-- Letting the controller write a full manuscript sequentially instead of using one independent agent per major chapter.
-- Accepting short, enumerative prose because it passes keyword checks. Length, paragraph flow, evidence use, and agent provenance must all be reviewed.
+一次记录涵盖主稿版本、关键决策、已用证据、交付件、实际检查和未决问题。任务包只用于真实移交。
+已有 plan/chapter-architecture.md 的项目继续尊重显式文件清单、占位限制和署名约定。
+旧 S 编号按来源文件解释，不能推断来源时保留原文待核。示例见 docs/WORKFLOW.md。

@@ -143,7 +143,7 @@ description: Use when writing or revising academic papers, especially Chinese jo
 
 ## 七、风格自检脚本
 
-写作完成后，运行风格检查脚本：
+Markdown 稿件可运行以下提示工具。仅供复核表达，不能据此判断作者身份。
 
 **macOS/Linux：**
 ```bash
@@ -154,9 +154,3 @@ bash scripts/style_check.sh <文件.md>
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts/style_check.ps1 -FilePath <文件.md>
 ```
-
-## 八、执行约束
-
-1. 长任务开始前必须读取或创建 `plan/`
-2. 每次完成写作后，更新 `plan/progress.md` 与 `plan/notes.md`
-3. 若用户明确要求保留特定风格，以用户要求优先

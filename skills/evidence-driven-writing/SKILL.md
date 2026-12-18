@@ -8,21 +8,19 @@ description: Use when writing or revising Introduction, Related Work, background
 
 # Evidence-Driven Writing
 
-This skill turns a literature pool into manuscript argument. It is required for Introduction, Related Work, and any background section with citations.
+Use for new, moved or strengthened claims. Copyediting with unchanged meaning only requires a comparison with the source wording.
 
-## Hard Gate
+## Scope
 
-Do not write the section until an evidence map and paragraph blueprint exist.
-
-Required artifacts:
-
-- `refs/evidence-map.md` or `plan/evidence-map.md`
-- `plan/chapter-blueprints/<section>-blueprint.md`
-- `plan/review/evidence-coverage.md`
+For one claim, record its source and limits in the response. For multi-stage work, reuse
+refs/evidence-map.md or plan/evidence-map.md in the private paper directory.
+Track source identity independently of the current reference number. Locate the relevant
+page, table or clause and record conditions, units, comparison group and evidence strength.
+A title or DOI alone establishes no experimental result. Mark unverified support explicitly.
 
 ## Evidence Map
 
-Create one row per usable source:
+Use one row per claim and supporting passage:
 
 | Source ID | Citation | Source type | Abstract-level finding | Usable fact | Supported claim | Citation slot | Risk |
 |---|---|---|---|---|---|---|---|
@@ -36,7 +34,7 @@ Rules:
 
 ## Paragraph Blueprint
 
-For each paragraph, define:
+For complex drafts, the following outline is optional:
 
 ```markdown
 ### Paragraph N
@@ -47,7 +45,7 @@ For each paragraph, define:
 - Forbidden content:
 ```
 
-Only after the blueprint is complete may manuscript prose be written.
+Revise claims whose evidence does not support the intended wording.
 
 ## Introduction Pattern
 
@@ -68,7 +66,7 @@ Do not end the Introduction with a long mechanical chapter map. One concise manu
 Organize by theme, not by chronological paper dump:
 
 - Theme opening: define the method family or research stream.
-- Evidence synthesis: compare 2-4 sources in the same paragraph.
+- Evidence synthesis: compare relevant sources under comparable conditions.
 - Critical boundary: state what the theme does not solve.
 - Bridge: explain why the next theme or the proposed method is needed.
 

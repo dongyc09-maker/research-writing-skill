@@ -1,115 +1,25 @@
 ---
 name: experiment-results-planning
-description: Use when designing experiments, result tables, mock planning data, evaluation protocols, or results sections before real data are final
+description: Design experimental protocols, controls, result tables and figure data for empirical studies, including road materials. Keep planning examples separate from observed results.
 ---
 
-> Codex 路径约定：先解析当前 SKILL.md 的真实路径，其上两级为技能仓库根目录。本文 `skills/`、`scripts/`、`modules/`、`templates/`、`plan-template/`、`.codex/` 为仓库根相对路径；`references/` 及同目录资源相对本技能目录。`plan/`、`chapters/`、`refs/`、`figures/`、`tables/` 为用户论文项目路径。调用脚本请使用解析后的绝对路径，输出明确指向论文项目，不依赖当前工作目录或仓库文件夹名称。
+# 试验设计与结果
 
+- 先明确比较问题、试验对象、变量与对照、独立重复、指标与单位、主要结局和分析方法。
+- 道路材料项目按 `references/road-materials.md` 检查批次、处理顺序、加载条件和破坏模式。
+- 机器学习研究按实际任务选择数据划分、基线、随机种子、消融和泛化试验。非独立同分布与可解释性只在相应研究问题下核对。
+- 单项方案可直接用表格给出。完整实验项目按论文目录维护以下材料，逐项标记不适用的理由。
 
-# Experiment Results Planning
+| 位置 | 内容 |
+|---|---|
+| plan/experiment-protocol.md | 试验对象、工况、对照、统计口径和复现条件 |
+| plan/review/method-experiment-traceability.md | 主张对应的试验、观测、限制与允许结论 |
+| tables/table-schema.md | 原始变量、单位、计算公式及舍入规则 |
+| figures/data-manifest.md | 数据文件、来源、处理脚本与图表编号 |
 
-This skill designs the experiment/result layer before final metrics exist. It may generate mock planning data, but never presents mock data as real experimental evidence.
+## 数据边界
 
-## Hard Gate
-
-Before writing Results or Discussion, create:
-
-- `plan/experiment-protocol.md`
-- `plan/review/method-experiment-traceability.md`
-- `tables/table-schema.md`
-- `figures/data-manifest.md`
-- real data files or clearly labeled `mock_*` files
-
-## Experiment Protocol
-
-The protocol must include:
-
-- Dataset and split strategy.
-- Baselines and why each is fair.
-- Metrics and imbalance handling.
-- Main comparison.
-- Efficiency evaluation.
-- Ablation studies for each claimed module.
-- Generalization or robustness checks.
-- Explainability evaluation if XAI is a contribution.
-
-Each contribution in Introduction must map to at least one experiment or limitation note.
-
-## Recommended Experiment Gates
-
-Use these gates in `plan/stage-gates.md` for result-heavy papers:
-
-1. Gate D0: Experiment Protocol Locked
-   - Required: datasets, split rules, Non-IID construction, seeds, baselines, metrics, hardware/software, log schema.
-2. Gate D1: Method-Experiment Traceability
-   - Required: `plan/review/method-experiment-traceability.md`.
-   - Map each contribution to method modules, experiments, tables/figures, and allowed claims.
-3. Gate D2: Table/Figure Data Contract
-   - Required: `tables/table-schema.md`, `figures/data-manifest.md`, and data files.
-4. Gate D3: Main/Efficiency/Ablation/Generalization/XAI Results
-   - Each result family needs raw logs, aggregation rule, table update, figure script, and prose update.
-5. Gate D4: Result Chapter Decontamination
-   - No "实验目的", "表位", "回填模板", "讨论提示", or planning notes in the chapter body.
-6. Gate D5: Peer Review Pass
-   - Required: `plan/review/<section>-peer-review.md`.
-
-## Method-Experiment Traceability
-
-Create:
-
-```markdown
-| Contribution | Method module | Experiment | Table/Figure | Allowed claim | Evidence status |
-|---|---|---|---|---|---|
-```
-
-Do not let a contribution survive in Introduction if no experiment, limitation note, or future-work boundary supports it.
-
-## Mock Data Boundary
-
-Mock or synthetic values are allowed only for planning figures and table layout.
-
-Rules:
-
-- File names must start with `mock_` or `synthetic_`.
-- Every mock table must contain a note: `PLANNING DATA - replace before submission`.
-- Manuscript prose using mock values must keep `[待真实实验替换]`.
-- Do not describe mock values as "results show", "实验结果表明", or "verified".
-
-## Table Schema
-
-For each table, define:
-
-| Table | Purpose | Rows | Metrics | Data source | Replacement owner |
-|---|---|---|---|---|---|
-
-Do not create a table unless it supports a claim in the manuscript.
-
-Recommended table fields include `mean ± std` or confidence intervals when repeated runs are expected. Record aggregation rules in `tables/table-schema.md`.
-
-## Figure Handoff
-
-Data figures must go through `figures-python`:
-
-1. Write or receive CSV/JSON data.
-2. Record it in `figures/data-manifest.md`.
-3. Generate `figures/<section>/<figure>.py`.
-4. Export PNG and SVG.
-5. Write a caption that states what the figure measures, not what the author hopes it proves.
-
-Model architecture and flow diagrams use `figures-diagram` prompts instead of synthetic data plotting.
-
-## Results Prose Pattern
-
-For real data:
-
-```text
-The method achieves X under condition Y, compared with baseline Z. The improvement is mainly associated with [module], while [failure case] remains visible in [metric].
-```
-
-For planning data:
-
-```text
-[待真实实验替换] This paragraph will compare Table N after real experiment logs are inserted.
-```
-
-Never leave "experiment purpose", "discussion prompt", or "table position" instructions inside final chapter files.
+真实结果可定位到原始观测。按同一统计单位复算正文、图表和摘要。
+仅为布局或方案演示时允许模拟值。文件以 mock_ 或 synthetic_ 开头，含
+`PLANNING DATA - replace before submission` 标记。草稿标出待替换处。
+模拟值不得支持实证结论，投稿包移除全部演示数据和占位。

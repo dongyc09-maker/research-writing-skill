@@ -14,14 +14,12 @@
 
 ## 项目定位
 
-这不是一个"只会润色句子"的提示词包，而是一套完整的科研写作协作系统。  
-它会在任务开始前先对齐目标与约束，通过头脑风暴确认论文类型、研究背景、方法和章节结构，再按学科和任务路由到对应技能模块执行。
-
-如果你在做毕业论文、课程项目论文或投稿初稿，这个 Skill 会比普通对话式写作工具更稳定，因为它强调流程、记录和回写，不依赖单轮记忆。
+根据实际交付物选择局部编辑、专项核查或多阶段协作。先复用已有稿件与证据，再补充影响结果的信息。
+完整分工见[任务路由](skills/using-research-writing/SKILL.md)。
 
 ## 核心能力
 
-- **头脑风暴**：7轮问答确认论文类型、学科、题目、研究背景、方法、章节结构
+- **选题与方案讨论** 仅在关键问题未定时启动
 - **AI辅助写作**：从选题推进、正文写作、图表生成到投稿前自审，按阶段门禁执行
 - **去AI化写作**：不把润色等同于压缩，优先保留研究对象、数据口径、方法条件、指标含义和结论边界
 - **图表生成支持**：Python 负责可复现数据图，Gemini 等生图工具负责流程图、架构图和概念图提示词
@@ -61,12 +59,10 @@
 
 正文优先使用连续段落，不把论文内容改成项目符号堆砌，也不依赖加粗或斜体制造重点。写作时会避开"首先、其次、最后、此外、另外、接下来、总之"等机械连接词，也会避开"值得注意的是、需要指出的是、重要的是、必须强调的是"等空壳句式。遇到原文信息完整、语序自然但略显啰嗦的情况，只做轻微整理，不为了显得精炼而压掉必要信息。
 
-## 重要边界（务必先看）
+## 已有稿件
 
-1. Skill 默认不会自动生成或直接写入 `.docx`。  
-2. Skill 默认不会替你"打开 Word 并排版"，需要你手动复制或用工具转换。  
-3. Skill 可以生成适合粘贴进 Word 的纯文本段落，但最终样式（标题级别、页眉页脚、目录、参考文献域）需要你在 Word 端处理。  
-4. 文献与数据不会编造，引用需可追溯；高风险结论请你二次核验。  
+可在 DOCX 副本中设置中西文字体并检查静态数字引文。动态域、批注、原文支撑和分页另行复核。
+详见[脚本、交付范围和测试命令](docs/WORKFLOW.md)。
 
 ## 安装
 
@@ -77,13 +73,13 @@
 ### 方式二：Git Clone
 
 ```bash
-git clone https://github.com/Norman-bury/research-writing-skill.git
+git clone https://github.com/dongyc09-maker/research-writing-skill.git
 cd research-writing-skill
 ```
 
 ### 各平台安装
 
-- **Codex 网页版/云端**：本仓库已通过 `.agents/skills/` 逐项注册 19 个技能；检出包含注册提交的分支并新建任务即可使用。参考 [.codex/INSTALL.md](.codex/INSTALL.md)，验证依据见 [.codex/REGISTRATION_REPORT.md](.codex/REGISTRATION_REPORT.md)。
+- **Codex** 通过 `.agents/skills/` 注册 30 项，包括 19 个原库技能、9 个 Nature 专项、1 个共享包及 find-skills。见[安装说明](.codex/INSTALL.md)。
 - **OpenCode**：参考 `.opencode/INSTALL.md`
 - **其他平台**：将整个目录放入论文项目根目录即可
 
@@ -103,32 +99,20 @@ cd research-writing-skill
   <img src="img/gemini-mask2former-decoder-diagram.png" alt="Gemini 生成图示示例：Mask2Former 解码机制" width="48%">
 </p>
 
-## 标准协作流程（推荐）
+## 按交付物选择工作流程
 
-1. **头脑风暴**：说"我要写论文"，Skill会引导你确认论文类型、题目、研究背景等
-2. **章节规划**：确认章节结构后，Skill在 `chapters/` 创建框架
-3. **逐章写作**：按章节顺序写作，每章一个文件
-4. **图表生成**：需要数据图时，Skill生成Python脚本
-5. **自审检查**：使用peer-review技能进行投稿前自审
-6. **交付**：手动迁移到Word/LaTeX完成最终排版
+1. 局部编辑直接读取上下文，保留事实、条件和引用。
+2. 专项任务按需核对原始证据、引文对应或文件版式。
+3. 跨章项目使用 paper-orchestration，在私有项目中维护主稿、证据表和进度。按约定检查点确认。
 
-## 质量门控
-
-中型或整篇论文任务先使用 `skills/paper-orchestration/` 生成任务包，并在 `plan/progress.md` 记录 capability-use audit。引言和相关工作必须先形成 `refs/evidence-map.md` 或 `plan/evidence-map.md`。实验与结果章节必须先形成 `plan/experiment-protocol.md`、`tables/table-schema.md` 和 `figures/data-manifest.md`。
-
-常用检查命令：
-
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts/check_skill_integrity.ps1
-powershell -ExecutionPolicy Bypass -File scripts/research_quality_gate.ps1 -ProjectPath <paper-project>
-```
+[使用示例与验证命令](docs/WORKFLOW.md)包括 Python 跨平台检查、PowerShell 兼容入口和旧项目迁移。
 
 ## 技能地图
 
 | 场景 | 技能 |
 |---|---|
 | 入口与路由 | `skills/using-research-writing/` |
-| 中型/整篇任务编排 | `skills/paper-orchestration/` |
+| 多阶段项目编排 | `skills/paper-orchestration/` |
 | 头脑风暴 | `skills/brainstorming-research/` |
 | 文献驱动引言/相关工作 | `skills/evidence-driven-writing/` |
 | 章节写作 | `skills/writing-chapters/` |
@@ -168,7 +152,7 @@ QQ群：827924233
 
 ## 如何把 Markdown 交付到 Word
 
-### 方案 A：手动复制（默认推荐）
+### 方案 A：手动复制
 
 1. 让 Skill 输出"纯文本段落版"正文（避免 Markdown 标记）
 2. 在编辑器中复制正文并粘贴到 Word

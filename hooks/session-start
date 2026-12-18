@@ -3,26 +3,8 @@
 
 set -euo pipefail
 
-# Determine plugin root directory
-SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-PLUGIN_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
-
-# Read using-research-writing content
-using_skill_content=$(cat "${PLUGIN_ROOT}/skills/using-research-writing/SKILL.md" 2>&1 || echo "Error reading using-research-writing skill")
-
-# Escape string for JSON embedding
-escape_for_json() {
-    local s="$1"
-    s="${s//\\/\\\\}"
-    s="${s//\"/\\\"}"
-    s="${s//$'\n'/\\n}"
-    s="${s//$'\r'/\\r}"
-    s="${s//$'\t'/\\t}"
-    printf '%s' "$s"
-}
-
-using_skill_escaped=$(escape_for_json "$using_skill_content")
-session_context="<EXTREMELY_IMPORTANT>\n你已加载科研写作助手 (Research Writing Assistant)。\n\n**以下是入口技能 'research-writing:using-research-writing' 的完整内容。其他技能请使用 'Skill' 工具调用：**\n\n${using_skill_escaped}\n</EXTREMELY_IMPORTANT>"
+# Keep session startup independent of the size of the routing table.
+session_context="科研写作助手已就绪。仅在科研任务需要分流时查阅 using-research-writing。保护原稿，核实新增事实。"
 
 # Output context injection as JSON
 # Cursor hooks expect additional_context

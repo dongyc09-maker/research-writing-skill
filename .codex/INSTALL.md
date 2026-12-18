@@ -1,13 +1,13 @@
 # Codex 云端项目：仓库级持久化注册
 
-本仓库已将 19 个模块逐个注册到 `.agents/skills/<name>`，每个均为指向
+共 30 项。9 个 Nature 专项和共享包链接至 third_party，find-skills 为固定项目副本。19 个原库模块注册到 `.agents/skills/<name>`，每个均为指向
 `../../skills/<name>` 的相对目录符号链接。链接与目标一起纳入 Git；云端任务
 检出包含本修改的分支即可发现，无须安装 Python 包、运行 hook 或修改主目录。
 不要将整个 `skills/` 目录当成一个技能链接，也不要只凭 `ls` 声称发现成功。
 
 ## 合并后使用
 
-在 Codex 网页版选择此仓库及包含注册提交的 main 分支，创建新任务，工作目录
+在 Codex 网页版选择此仓库及包含目标修改的分支，创建新任务，工作目录
 设在仓库内。已打开的会话可能保留旧技能快照，需新建任务。
 
 可直接输入：
@@ -29,13 +29,15 @@
 python scripts/check_codex_skills.py
 ```
 
-这只检查元数据、链接和资源及原 PS1 的完整性断言，不能证明运行时发现。
+这只检查元数据、链接和资源及路由表完整性，不能证明运行时发现。
 若当前环境有 Codex CLI，可在仓库根目录运行以下只读发现探测（不会启动模型）：
 
 ```bash
-mkdir -p work
-python scripts/probe_codex_discovery.py
+mkdir -p work/codex-home
+CODEX_HOME="$PWD/work/codex-home" python scripts/probe_codex_discovery.py
 python scripts/check_codex_skills.py --discovery-json work/discovery.json
+python scripts/check_nature_skills.py --discovery-json work/discovery.json
+python -m unittest discover -s tests -v
 ```
 
 探测调用 `initialize`、`skills/list`（仓库 cwd，`forceReload: true`）。默认 Codex
@@ -51,8 +53,10 @@ CODEX_HOME="$PWD/work/codex-home" python scripts/probe_codex_discovery.py
 
 ## 依赖
 
-发现技能只需要检出仓库并保留 Git 符号链接。Python 3 用于跨平台检查；
+发现技能只需要检出仓库并保留 Git 符号链接。Python 3.9 以上用于跨平台检查；
 PowerShell 可选，用于原 `scripts/check_skill_integrity.ps1` 和稿件质量门。
 按任务需要才安装 `requests`（文献检索）、PyMuPDF（PDF）、
 matplotlib/seaborn/numpy/pandas（绘图）、scipy/statsmodels 等（统计），
 LaTeX 工具链用于编译。无需为了注册安装 Conda。
+
+当前任务路径及命令以[工作流说明](../docs/WORKFLOW.md)为准。旧注册报告仅记录当时的环境。
