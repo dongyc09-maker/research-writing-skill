@@ -57,8 +57,23 @@ class ManuscriptTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             audit(self.root)
 
+    def test_delivery_data_and_citation_locations(self):
+        self.put('chapters/01_试验结果.md', '# 研究背景[1]\n结果[1]\n## 参考文献\n[1] Sample')
+        self.put('refs/evidence-map.md', 'See p. 3')
+        self.put('plan/experiment-protocol.md', 'Samples')
+        self.put('plan/review/method-experiment-traceability.md', 'Paper A, p. 3')
+        self.put('tables/table-schema.md', 'Load in N')
+        self.put('figures/data-manifest.md', 'mock_load.csv')
+        self.put('plan/notes.md', 'TODO')
+        report = audit(self.root, True)
+        self.assertEqual(len(report['errors']), 1)
+        self.assertIn('planning data', report['errors'][0])
+        self.assertEqual(report['citation_locations'][1], ['01_试验结果.md:1','01_试验结果.md:2'])
+        self.put('figures/data-manifest.md', 'test-load.csv')
+        self.assertFalse(audit(self.root, True)['errors'])
+
     def test_word_copy_and_fields(self):
-        doc = self.root/'a.docx'
+        doc = self.root/'参考文献顺排稿.docx'
         xml = f'''<w:document xmlns:w="{W[1:-1]}"><w:body>
         <w:p><w:r><w:rPr><w:rFonts w:asciiTheme="majorHAnsi"/><w:b/></w:rPr>
         <w:t>试验 A</w:t></w:r><w:r><w:fldChar w:fldCharType="begin"/></w:r>

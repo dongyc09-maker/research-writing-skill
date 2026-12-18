@@ -37,9 +37,9 @@ python scripts/word_fonts.py /private/paper/original.docx /private/paper/formatt
 ```
 
 - 单文件读取 Markdown 或 DOCX 主文档普通段落，包括表格和正文图注。识别静态数字引文、混合区间、全角标点和独立“参考文献”标题后逐条编号的文献。Markdown 引文用方括号。含方括号的非引文数字可能需要复核。每条记录宜独立成段。
-- 结果字段 occurrences 是展开后的总引用次数，unique 是唯一编号数。first_use 为旧编号首次出现顺序。只读检查不自动改号，不验证文献真实性。重排时按来源 ID 对照引用位置，勿仅比较计数。
+- 结果字段 occurrences 是展开后的总引用次数，unique 是唯一编号数。first_use 为旧编号首次出现顺序。citation_locations 与 entry_locations 提供 Markdown 行号或 DOCX 主文档段落序号。只读检查不自动改号，不验证文献真实性。重排时按来源 ID 对照引用位置，勿仅比较计数。
 - 未覆盖项包括自动域、修订、自动编号、文本框、脚注和尾注等。作者年份制、LaTeX 和非标准列表另按实际格式核验。仅核对脚本明示的范围。0 表示所检查规则未发现阻断项，1 表示有错误，2 表示未覆盖或无法读取。投稿模式将未覆盖、占位和乱序提升为错误。
-- 项目目录模式读 chapters/ 下的 Markdown 与 refs/evidence-map.md 或 plan/evidence-map.md。只检查证据表存在且非空，需另核对论点与原始证据。声明 results 角色时还检查[试验资料](../skills/experiment-results-planning/SKILL.md)。单文件模式仅查文件内容。不能把单文件通过等同于项目通过。
+- 项目目录模式读 chapters/ 下的 Markdown 与 refs/evidence-map.md 或 plan/evidence-map.md。只检查证据表存在且非空，需另核对论点与原始证据。声明 results 角色时还检查[试验资料](../skills/experiment-results-planning/SKILL.md)。投稿时同时复核实验表结构和图数据清单中的模拟标记与占位。单文件模式仅查文件内容。不能把单文件通过等同于项目通过。
 - 可选 plan/chapter-architecture.md 每行如 `- chapters/06_结论.md | role=conclusion | placeholders=no`。清单须包含全部章节，按给定顺序处理。支持 intro、methods、results、review、discussion、abstract、conclusion、references、body。未声明角色时按文件名或标题推断，避免单纯按编号推断。旧 min_chars 为提示，显式 agent=required 仍要求旧验收记录。取消旧分工时按作者意图迁移清单。
 - Word 脚本仅设置普通正文和表格文字的东亚字体与西文字体，默认宋体和 Times New Roman。可传 --cjk 与 --latin。要求常规 w 命名空间和支持硬链接的文件系统。保护字段和修订，跳过内容控件与文本框。签名包拒绝处理，页眉、页脚和批注等其他文件保持原内容。运行后检查实际字库、目录、断行及分页。未渲染不能确认版式。
 - Windows 兼容入口仍支持 `scripts/research_quality_gate.ps1 -ProjectPath <path> [-Submission]` 及 `-SelfTest`。需要 python 在 PATH 中。未迁移旧的机械字数、文献数量及固定英文文件名阈值。

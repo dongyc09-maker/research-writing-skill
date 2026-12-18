@@ -16,7 +16,7 @@ PLACEHOLDER = re.compile(r'\[(?:[A-Z]+-\d+|REF\d+)\]|\b(?:TODO|TBD)\b|待(?:真�
 MOCK = re.compile(r'\b(?:mock_|synthetic_)|PLANNING DATA|待真实实验替换', re.I)
 PROCESS = re.compile(r'请用户|用户替换|回填模板|讨论提示|写作要求|修改要求|this section is a template|fill later', re.I)
 RESULTS = re.compile(r'实验结果|试验结果|结果与分析|(?:^|[\W_])results?(?:$|[\W_])', re.I)
-REF_NAME = re.compile(r'参考文献|references|bibliography', re.I)
+REF_NAME = re.compile(r'(?:\d+[\s._-]*)?(?:参考文献|references|bibliography)', re.I)
 ARTIFACTS = ('plan/experiment-protocol.md', 'plan/review/method-experiment-traceability.md',
              'tables/table-schema.md', 'figures/data-manifest.md')
 
@@ -80,6 +80,7 @@ def audit(target, submission=False):
     project = target.is_dir()
     files = chapters(target) if project else [(target, {})]
     results = False
+    locations = {}
     for path, spec in files:
         lines, gaps = read_body(path)
         uncovered.extend(f'{path.name}: {x}' for x in gaps)
@@ -87,7 +88,7 @@ def audit(target, submission=False):
         role = spec.get('role', '').lower()
         if role and role not in {'intro','methods','results','review','discussion','abstract','conclusion','references','body'}:
             raise ValueError('unknown chapter role: '+role)
-        in_refs = role == 'references' if role else bool(REF_NAME.search(path.stem))
+        in_refs = role == 'references' if role else bool(project and REF_NAME.fullmatch(path.stem))
         results |= role == 'results' if role else bool(RESULTS.search(path.stem))
         if not text.strip():
             errors.append(f'{path.name}: empty')
@@ -130,14 +131,17 @@ def audit(target, submission=False):
                 elif not refs:
                     uncovered.append(where+': unparsed bibliography')
                 continue
-            if line.lstrip().startswith('#'):
+            if path.suffix.lower() == '.md' and line.lstrip().startswith('#'):
                 if not role and RESULTS.search(line):
                     results = True
-                continue
-            body.append(line)
+            else:
+                body.append(line)
             for m in CITE.finditer(line):
                 try:
-                    cited.extend(list(numbers(m[1])))
+                    expanded = list(numbers(m[1]))
+                    cited.extend(expanded)
+                    for number in expanded:
+                        locations.setdefault(number, []).append(where)
                 except ValueError as exc:
                     errors.append(f'{where}: {exc} {m[0]}')
         if fenced:
@@ -172,12 +176,19 @@ def audit(target, submission=False):
         if results:
             for item in ARTIFACTS:
                 p = target/item
-                if not p.is_file() or not p.read_text(encoding='utf-8').strip():
+                data = p.read_text(encoding='utf-8').strip() if p.is_file() else ''
+                if not data:
                     errors.append('missing or empty: '+item)
+                elif item in ('figures/data-manifest.md', 'tables/table-schema.md'):
+                    if MOCK.search(data):
+                        (errors if submission else warnings).append(f'{item}: check planning data before using results')
+                    if submission and PLACEHOLDER.search(data):
+                        errors.append(f'{item}: unresolved result placeholder')
     if submission and uncovered:
         errors.append('submission checks incomplete')
     return dict(files=len(files), occurrences=len(cited), unique=len(order),
                 counts=dict(counts), first_use=order, bibliography=list(refs),
+                citation_locations=locations, entry_locations=refs,
                 errors=errors, warnings=warnings, uncovered=uncovered)
 
 
